@@ -92,5 +92,25 @@ Hugging Face dataset with train and validation splits and a fixed-length seq str
 * `prepare_human_intervals.py`: Takes as input the reference human genome and creates training and validation splits in Parquet
    format, with `seq_length = 512`.
 
+* `vcf_quickcheck`: Shows head of vcf files, with some important data.
 
+
+## 4. Data Analysis Scripts:
  
+### Variant Effect Prediction:
+
+The output of the `vep` option in GPN produces parquet files where each variant is assigned a LLR score. The
+following scripts are used to perform different analysis on these datasets. The VCF outputs belong to 7 individuals
+and are phased so one can perform differential analysis on the two haplotypes and on the individuals. 
+
+* `carried_alelle.py`: Performs 3 distinct analyses, producing corresponding visuals:
+  1. Per-haplotype mutational burden across ancestries: Per haplotype, per individual total number of variants with 
+  LLR < -2.0, 3.0.
+  2. Puryfying selection against homozigosity: Per individual, % of variants with LLR < -2.0 for homozygously and
+  heterozygously carried alelles.
+  3. ECDF at deleterious tail.
+
+* `dd_decay.py`: Destiny distance decay analysis. The LLR score differs across haplotypes only whenever a 
+   heterozygous neighbour sits at a distance <250bp from the target, and this script analyzes how this difference 
+   behaves as a function of # of heterozygous neighbours in that vecinity.
+
