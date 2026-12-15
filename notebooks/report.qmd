@@ -1,0 +1,64 @@
+---
+title: Title
+jupyter: python3
+---
+
+
+
+Import libraries and set defaults:
+
+```{python}
+import sys
+import numpy as np
+import pandas as pd
+from IPython.display import display, Markdown
+import matplotlib.pyplot as plt
+import seaborn as sns
+sns.set_style("whitegrid")
+
+sys.path.append('..')
+from global_params import load_params
+```
+
+```{python}
+# Use 'retina' for small plots, 'png' for plots with thousands of points
+%config InlineBackend.figure_formats = ['png']
+```
+
+```{python}
+params = load_params('../global_params.yml')
+params
+```
+
+## Section 1
+
+```{python}
+# Load data here
+```
+
+```{python}
+#| label: tbl-example
+#| tbl-cap: Table caption.
+
+# Return DataFrame here
+```
+
+```{python}
+#| echo: false
+#| label: doc-section-1
+Markdown(f"""
+
+Write text here with embedded variables like {params}.
+
+""")
+```
+
+## Section 2
+
+```{python}
+#| label: fig-example
+#| fig-cap: Figure caption.
+
+# Plot code here
+```
+
