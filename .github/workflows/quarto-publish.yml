@@ -45,10 +45,10 @@ jobs:
       #   env:
       #     GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       #   run: quarto install tinytex --no-prompt
-      - name: Install TinyTeX directly
-        run: quarto install tinytex --no-prompt
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # - name: Install TinyTeX directly
+      #   run: quarto install tinytex --no-prompt
+      #   env:
+      #     GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         # run: |
         #   wget -qO- "https://yihui.org/tinytex/install-bin-unix.sh" | sh
         #   echo "$HOME/.TinyTeX/bin/x86_64-linux" >> $GITHUB_PATH
