@@ -35,6 +35,7 @@ book:
     - part: "Notebooks"
       chapters: 
       - notebooks/example.ipynb
+      - notebooks/report.ipynb
     - part: "Workflows"
       chapters: 
       - workflow.py
