@@ -1,0 +1,100 @@
+import gzip
+from pathlib import Path
+import allel
+import numpy as np
+import pandas as pd
+
+# --- 1. PATH CONFIGS ---
+VCF_DIR = Path("/faststorage/project/imanol-pib/people/imanolhpc/data/VCF")  # Ajusta si tu carpeta está en otra ruta
+OUT_DIR = Path("/faststorage/project/imanol-pib/people/imanolhpc/data/vep_inputs")
+OUT_DIR.mkdir(parents=True, exist_ok=True)
+
+vcf_path = VCF_DIR / "CCDG_14151_B01_GRM_WGS_2020-08-05_chr22.filtered.shapeit2-duohmm-phased.vcf.gz"
+mask_path = VCF_DIR / "20160622.chr22.mask.fasta.gz"
+
+# Define aquí los individuos que quieres analizar (puedes añadir tantos como quieras)
+TARGET_SAMPLES = [
+    "NA19238",  # YRI (Africano - Yoruba, control que ya probaste)
+    "NA12878",  # CEU (Europeo - Utah/CEPH)
+    "HG00512",  # CHS (Asiático del Este - Han South)
+    "HG00731",  # PUR (Admixed American - Puerto Rico)
+    "HG03491",  # MSL / SAS (puedes sustituir por el ID exacto de tu panel)
+]
+
+CHROM_VCF = "chr22"
+CHROM_ENSEMBL = "22"  # Formato sin 'chr' para compatibilidad con GRCh38.dna_sm de Ensembl
+
+
+def load_strict_mask(fasta_gz_path: Path) -> np.ndarray:
+    """Carga la máscara FASTA de 1000 Genomes en un array de bytes 0-based."""
+    with gzip.open(fasta_gz_path, "rt") as f:
+        _ = f.readline()  # Saltar cabecera >chr22
+        seq = "".join(line.strip() for line in f)
+    return np.frombuffer(seq.encode("ascii"), dtype="S1")
+
+
+def extract_cohort_variants():
+    print(f"Cargando máscara estricta desde {mask_path.name}...")
+    mask_arr = load_strict_mask(mask_path)
+
+    # Verificar qué muestras existen realmente en el VCF
+    available_samples = set(allel.read_vcf_headers(str(vcf_path)).samples)
+    valid_samples = [s for s in TARGET_SAMPLES if s in available_samples]
+    missing = set(TARGET_SAMPLES) - set(valid_samples)
+    if missing:
+        print(f"AVISO: Muestras no encontradas en el VCF: {missing}")
+
+    print(f"Extrayendo {len(valid_samples)} muestras de {CHROM_VCF} con scikit-allel...")
+    callset = allel.read_vcf(
+        str(vcf_path),
+        region=CHROM_VCF,
+        samples=valid_samples,
+        fields=[
+            "variants/POS",
+            "variants/REF",
+            "variants/ALT",
+            "variants/is_snp",
+            "variants/numalt",
+            "calldata/GT",
+        ],
+    )
+
+    pos = callset["variants/POS"]
+    ref = callset["variants/REF"]
+    alt = callset["variants/ALT"][:, 0]  # Primer alelo ALT
+    is_snp = callset["variants/is_snp"]
+    numalt = callset["variants/numalt"]
+    gt = allel.GenotypeArray(callset["calldata/GT"])  # Forma: (n_variants, n_samples, 2)
+
+    # Filtro global: SNP bialélico + posición 'P' en strict mask (pos - 1 por 0-based indexing)
+    is_pass_mask = mask_arr[pos - 1] == b"P"
+    global_filter = is_snp & (numalt == 1) & is_pass_mask
+
+    print(f"Variantes totales en {CHROM_VCF}: {len(pos):,}")
+    print(f"SNPs bialélicos en región accesible ('P'): {np.sum(global_filter):,}")
+
+    # Generar tabla individual para cada muestra
+    for idx, sample in enumerate(valid_samples):
+        hap1 = gt[:, idx, 0]
+        hap2 = gt[:, idx, 1]
+
+        # Variantes donde el individuo porta al menos un alelo alternativo (0|1, 1|0 o 1|1)
+        carries_alt = (hap1 > 0) | (hap2 > 0)
+        sample_mask = global_filter & carries_alt
+
+        df_sample = pd.DataFrame({
+            "chrom": CHROM_ENSEMBL,
+            "pos": pos[sample_mask],
+            "ref": ref[sample_mask],
+            "alt": alt[sample_mask],
+            "hap1": hap1[sample_mask],
+            "hap2": hap2[sample_mask],
+        })
+
+        out_file = OUT_DIR / f"{sample}_{CHROM_ENSEMBL}_variants.parquet"
+        df_sample.to_parquet(out_file, index=False)
+        print(f" -> {sample}: {len(df_sample):,} SNPs guardados en {out_file.name}")
+
+
+if __name__ == "__main__":
+    extract_cohort_variants()

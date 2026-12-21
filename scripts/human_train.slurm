@@ -6,10 +6,10 @@
 #SBATCH --cpus-per-task=16
 #SBATCH --gres=gpu:4
 #SBATCH --mem=64G
-#SBATCH --time=48:00:00
+#SBATCH --time=12:00:00
 #SBATCH --account=imanol-pib
-#SBATCH --output=/faststorage/project/imanol-pib/people/imanolhpc/gpn/human_sm_train_%j.log
-#SBATCH --error=/faststorage/project/imanol-pib/people/imanolhpc/gpn/human_sm_train_%j.err
+#SBATCH --output=/faststorage/project/imanol-pib/people/imanolhpc/gpn/logs/human_sm_train_%j.log
+#SBATCH --error=/faststorage/project/imanol-pib/people/imanolhpc/gpn/logs/human_sm_train_%j.err
 
 # Conda
 source ~/.bashrc
