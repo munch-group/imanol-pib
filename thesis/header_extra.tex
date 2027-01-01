@@ -1,0 +1,268 @@
+% Palatino font:
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{palatino}
+ 
+\usepackage{ragged2e}
+ 
+%\usepackage{mathpazo}
+\usepackage{newpxtext}
+\usepackage{newpxmath}
+ 
+\usepackage{upquote}
+ 
+% % let latex break paragraphs to fill pages
+% \clubpenalty=0
+% \widowpenalty=0
+% \displaywidowpenalty=n
+% \interlinepenalty=0
+% \brokenpenalty=0
+% \flushbottom
+ 
+% make sure floats stay in sections
+\usepackage[section]{placeins}
+ 
+\usepackage{newunicodechar}
+\newunicodechar{θ}{\ensuremath{\theta}}
+\newunicodechar{π}{\ensuremath{\pi}}
+\newunicodechar{μ}{\ensuremath{\mu}}
+\newunicodechar{₀}{\ensuremath{_0}}
+\newunicodechar{₁}{\ensuremath{_1}}
+\newunicodechar{₂}{\ensuremath{_2}}
+\newunicodechar{ₑ}{\ensuremath{_e}}
+\newunicodechar{×}{\ensuremath{\times}}
+\newunicodechar{≈}{\ensuremath{\approx}}
+\newunicodechar{≤}{\ensuremath{\leq}}
+\newunicodechar{≥}{\ensuremath{\geq}}
+\newunicodechar{⁻}{\ensuremath{^{-}}}
+\newunicodechar{⁸}{\ensuremath{^{8}}}
+\newunicodechar{̂}{\^{}}
+\usepackage{float}
+\floatplacement{figure}{htbp}
+\newunicodechar{τ}{\ensuremath{\tau}}
+\newunicodechar{₃}{\ensuremath{_3}}
+\newunicodechar{₄}{\ensuremath{_4}}
+\newunicodechar{₅}{\ensuremath{_5}}
+\newunicodechar{₆}{\ensuremath{_6}}
+\newunicodechar{₇}{\ensuremath{_7}}
+\newunicodechar{₈}{\ensuremath{_8}}
+\newunicodechar{₉}{\ensuremath{_9}}
+\newunicodechar{ₖ}{\ensuremath{_k}}
+\newunicodechar{ₙ}{\ensuremath{_n}}
+\newunicodechar{ₛ}{\ensuremath{_s}}
+\newunicodechar{±}{\ensuremath{\pm}}
+\newunicodechar{·}{\ensuremath{\cdot}}
+\newunicodechar{σ}{\ensuremath{\sigma}}
+\newunicodechar{ρ}{\ensuremath{\rho}}
+ 
+% front page
+\usepackage[colorlinks]{hyperref} % for text color on title
+\usepackage{titling} % makes \thetitle etc available...
+\usepackage{lipsum}
+\usepackage{tikz}
+\tikzstyle{bag} = [align=center] % allows new lines in text below
+\AtBeginDocument{\thispagestyle{empty}
+\definecolor{titlecolor}{HTML}{1C2404}
+\begin{tikzpicture}[remember picture,overlay]
+\draw (current page.center) node[inner sep=0] {\resizebox{!}{350mm}{\includegraphics{highres_banner.pdf}}};
+\draw (current page.center) node[inner sep=0, opacity=0.5] {\resizebox{!}{100mm}{\includegraphics{ausegl_sort.pdf}}};
+\draw (17, 2.7) node[bag, align=right, anchor=north east, text width=15cm] {%
+    \hyphenpenalty=10000\exhyphenpenalty=10000%
+    \color{titlecolor} \Large \textbf{Thesis} \\
+    \color{titlecolor} \huge \textbf{\thetitle} \\
+    \vspace{5 mm}
+    \color{titlecolor} \Large \textbf{\theauthor} \\
+    \vspace{3 mm}
+    \color{titlecolor} \large \textbf{\thedate}
+};
+\end{tikzpicture}
+\clearpage}
+ 
+% back side
+\AtEndDocument{\clearpage\thispagestyle{empty}
+\begin{tikzpicture}[remember picture,overlay]
+\draw (current page.center) node[inner sep=0] {\resizebox{!}{350mm}{\includegraphics{highres_banner.pdf}}};
+    \draw (17, 1.7) node[bag, align=right, anchor=north east] {
+        \color{titlecolor} \large Bioinformatics Research Centre \\
+        \color{titlecolor} \large Department of Molecular Biology and Genetics \\
+        \color{titlecolor} \large Aarhus University \\
+        \color{titlecolor} \large Universitetsbyen 81 \\
+        \color{titlecolor} \large 8000 Aarhus C \\
+        \color{titlecolor} \large Denmark
+        };
+\end{tikzpicture}}
+ 
+ 
+\usepackage[many]{tcolorbox}
+\definecolor{quotegray}{HTML}{505050}
+\newtcolorbox{myquote}{%
+    enhanced jigsaw,
+    breakable,
+    frame hidden,
+    left=1cm,
+    right=1cm,
+    colback=white,
+    fontupper=\color{quotegray},
+    overlay={%
+        \node [scale=4,
+            text=lightgray,
+            inner sep=0pt,] at ([xshift=0.5cm,yshift=-0.7cm]frame.north west){``};
+        \node [scale=4,
+            text=lightgray,
+            inner sep=0pt,] at ([xshift=-0.5cm]frame.south east){''};
+            },
+        parbox=false,
+}
+\renewenvironment{quote}{\begin{myquote}}{\end{myquote}}
+ 
+% add a dummy abstract environment that is defined in quarto manuscript
+% but not in the quarto book that we run first to give it a slot in the
+% side bar
+\ifcsmacro{abstract}{}{
+  \let\endmyenvironment\undefined%
+  \newenvironment{abstract}{\chapter*{Abstract}}{}
+}
+ 
+\usepackage{etoolbox}
+\makeatletter
+\g@addto@macro{\appendix}{%
+  \patchcmd{\@@makechapterhead}%
+    {\endgraf\nobreak\vskip.5\baselineskip}%
+    {\hspace*{-.5em}:\space}%
+    {}{}%
+  \patchcmd{\@chapter}%
+    {\addchaptertocentry{\thechapter}}%
+    {\addchaptertocentry{Appendix~\thechapter:}}%
+    {}{}%
+  \addtocontents{toc}{%
+    \protect\patchcmd{\protect\l@chapter}%
+      {1.5em}%
+      {6.5em}%
+      {}{}}%
+}
+\renewcommand{\autodot}{}
+\makeatother
+ 
+% restart chapter numbers in each part
+\makeatletter
+\@addtoreset{chapter}{part}
+\makeatother
+ 
+\renewcommand*{\chapterformat}{%
+\textcolor[rgb]{0.7, 0.7, 0.7}{\thechapter}\autodot\enskip%
+}
+\renewcommand*{\sectionformat}{%
+\textcolor[rgb]{0.7, 0.7, 0.7}{\thesection}\autodot\enskip%
+}
+\renewcommand*{\subsectionformat}{%
+\textcolor[rgb]{0.7, 0.7, 0.7}{\thesubsection}\autodot\enskip%
+}
+\renewcommand*{\subsubsectionformat}{%
+\textcolor[rgb]{0.7, 0.7, 0.7}{\thesubsubsection}\autodot\enskip%
+}
+ 
+\usepackage{xcolor}
+\let\oldemph\emph
+\renewcommand\emph[1]{\oldemph{\color{gray}#1}}
+ 
+ 
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Section spacing
+\RedeclareSectionCommand[
+  beforeskip=-2ex,
+  afterskip=1.5ex
+]{chapter}
+ 
+\RedeclareSectionCommand[
+  beforeskip=-1.8ex,
+  afterskip=0.8ex
+]{section}
+ 
+\RedeclareSectionCommand[
+  beforeskip=--1.5ex,
+  afterskip=0.5ex
+]{subsection}
+ 
+\RedeclareSectionCommand[
+  beforeskip=1.5ex,
+  afterskip=-1em
+]{subsubsection}
+ 
+\RedeclareSectionCommand[
+  beforeskip=1.5ex,
+  afterskip=-1em
+]{paragraph}
+ 
+ 
+% Caption styling
+\usepackage[font={footnotesize},labelfont={bf}]{caption}
+\AddToHook{env/longtable/before}{\fontsize{8}{10}\selectfont}
+\AddToHook{env/longtable/after}{\normalsize}
+\AddToHook{env/table/before}{\fontsize{8}{10}\selectfont}
+\AddToHook{env/table/after}{\normalsize}
+\AddToHook{env/codelisting/before}{\fontsize{8}{10}\selectfont}
+\AddToHook{env/codelisting/after}{\normalsize}
+ 
+\captionsetup[sub]{font=footnotesize,labelfont=footnotesize, position=top}
+\captionsetup[codelisting]{font=footnotesize, labelfont=bf}
+ 
+\AddToHook{phantomsection/after}{\normalsize}
+ 
+% Code block styling
+\usepackage{fvextra}
+\usepackage{framed}
+\definecolor{shadecolor}{RGB}{245,245,245}
+ 
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{breaklines,commandchars=\\\{\}}
+ 
+\ifcsmacro{Shaded}{%
+  \renewenvironment{Shaded}
+  {
+    \vspace{-0.5em}
+    \begin{snugshade}
+    \small
+  }
+  {
+    \end{snugshade}
+    \vspace{-1em}
+  }
+}{%
+  \newenvironment{Shaded}
+  {
+    \vspace{-0.5em}
+    \begin{snugshade}
+    \small
+  }
+  {
+    \end{snugshade}
+    \vspace{-1em}
+  }
+}
+ 
+ 
+% %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% % NY: Figurer holder position i teksten (ikke floating)
+% \usepackage{float}
+% \let\origfigure\figure
+% \let\endorigfigure\endfigure
+% \renewenvironment{figure}[1][2] {
+%     \expandafter\origfigure\expandafter[H]
+% } {
+%     \endorigfigure
+% }
+ 
+ 
+% % NY: Dansk sprog — oversætter alle automatiske LaTeX-labels
+% \usepackage[danish]{babel}
+% \addto\captionsdanish{
+%   \renewcommand{\listfigurename}{Figurliste}
+%   \renewcommand{\listtablename}{Tabeloversigt}
+%   \renewcommand{\contentsname}{Indholdsfortegnelse}
+%   \renewcommand{\figurename}{Figur}
+%   \renewcommand{\tablename}{Tabel}
+%   \renewcommand{\chaptername}{Kapitel}
+% }
+ 
+ 
+% NY: Korte overskrifter i løbende header (scrbook)
+\KOMAoptions{headings=optiontoheadandtoc}
