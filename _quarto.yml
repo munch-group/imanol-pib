@@ -1,6 +1,8 @@
 project:
   type: book
-    
+  post-render:
+    - quarto render thesis/
+
 execute:
   freeze: auto
   echo: true
@@ -32,6 +34,9 @@ book:
     search: true  
   chapters:
     - index.qmd
+    - part: "Thesis"
+      chapters:
+      - thesis/index.qmd
     - part: "Notebooks"
       chapters: 
       - notebooks/example.ipynb

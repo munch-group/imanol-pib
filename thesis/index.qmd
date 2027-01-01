@@ -1,0 +1,33 @@
+---
+title: "Title of the project"
+subtitle: "Subtitlel if any"
+authors:
+  - name: Emma Jensen Christensen
+    affiliation: Aarhus University
+    roles: analysis, writing
+    corresponding: true
+    email: your@post.au.dk
+    studentid: 99999999
+
+abstract: >
+
+plain-language-summary: |
+
+    {{< lipsum 1 >}}
+
+
+key-points:
+  - 
+
+date: last-modified
+date-format: long
+degree: Master of Science in Bioinformatics
+---
+
+<!-- Italics are "grayed out" to make the example use stand out from dummy content. To make them black, just remove the last line in header_extra.tex: "\renewcommand\emph[1]{\oldemph{\color{gray}#1}}" -->
+
+
+# Introduction
+
+{{< lipsum 1 >}}
+
